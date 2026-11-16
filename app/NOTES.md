@@ -64,3 +64,25 @@ I would explain that the code actually runs on the server because /movies is a S
 5. Which version would you choose for a public movie catalogue that changes once a week, and why?
 
 I would choose the static version because the movie catalogue doesn't change very often. Next.js can generate the page during the build, which makes it faster for visitors because the server doesn't need to fetch the movies every time. We would just need to rebuild the website when the catalogue changes.
+
+Lab-3
+
+1. NavLink uses usePathname, a hook that only works in Client Components. Yet the page source of /movies/2 already contains aria-current="true" on the Movies link. How is this possible?
+
+Even though NavLink is a Client Component, Next.js still renders its initial HTML on the server. It knows the current URL and can determine which link is active before sending the page to the browser. That's why aria-current="true" is already present in the page source.
+
+2. Why does generateStaticParams return String(movie.id) and not movie.id? And why does /movies/42 give a 404 in Part C without running the code of the page?
+
+The ID in the URL is treated as a string, so we convert movie.id using String() to match the expected format. In Part C, dynamicParams = false means that only the IDs returned by generateStaticParams are allowed. Since movie 42 does not exist in that list, Next.js returns a 404 without executing the page code.
+
+3. In Part D, why is the note kept between /movies and /movies/2, and lost when you go through /about?
+
+The note is kept because both /movies and /movies/2 share the same movies layout. Next.js keeps that layout mounted when navigating between pages in the same section, so its state is preserved. When navigating to /about, we leave the movies section, so the movies layout is removed. When we return, it is mounted again and the note is reset.
+
+4. In Part E, step 4, where is the real message of the error, and why does Next.js not send it to the browser?
+
+The original error message is available in the server terminal logs. Next.js hides the real error details in production to avoid exposing sensitive information about the application or server. Instead, it sends a generic error message to the browser.
+
+5. Under npm run dev, "Loading the movies..." appears when you open /movies/2. Under npm start it does not, but it still appears on /movies. Why?
+
+In development mode, Next.js renders pages on every request, so the loading component can appear while the movie data is being fetched. In production, the individual movie pages are already generated at build time using generateStaticParams, so they load immediately. The /movies page is still dynamic because it uses force-dynamic, so its loading component can appear while the data is being fetched.
