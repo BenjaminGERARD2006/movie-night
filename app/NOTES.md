@@ -86,3 +86,23 @@ The original error message is available in the server terminal logs. Next.js hid
 5. Under npm run dev, "Loading the movies..." appears when you open /movies/2. Under npm start it does not, but it still appears on /movies. Why?
 
 In development mode, Next.js renders pages on every request, so the loading component can appear while the movie data is being fetched. In production, the individual movie pages are already generated at build time using generateStaticParams, so they load immediately. The /movies page is still dynamic because it uses force-dynamic, so its loading component can appear while the data is being fetched.
+
+Lab-4
+
+part-1
+1. After npm run build with the API running, the terminal of the API shows 7 calls. Which calls are they? Why does the API receive only one call for each movie even though generateMetadata and the movie page both call getMovie?
+
+The seven calls are:
+- One call to GET /api/movies from generateStaticParams.
+- Six calls to GET /api/movies/[id], one for each movie.
+Both generateMetadata and the movie detail page call getMovie for the same movie ID. However, Next.js automatically deduplicates identical fetch requests during the build. Therefore, the API receives only one request per movie instead of two.
+
+2. In break 3, where did the value of MOVIES_API_KEY end up, who can read it, and where should the key be used instead?
+
+The value of MOVIES_API_KEY ended up in the generated HTML of the movie pages inside .next/server/app/movies. Anyone who can access the website can inspect the HTML and read the key. It should be used only in server-side code, such as a server-only module or API route, and should never be displayed in a Client Component or sent to the browser.
+
+3. Explain in your own words why Next.js refuses a function as a prop (break 1) and a server-only import in a Client Component (break 2).
+
+Next.js refuses a function as a prop because Server Components pass data to Client Components through the React Server Component payload. Functions cannot be serialized and transferred as ordinary data.
+
+Next.js refuses a server-only import in a Client Component because that module is designed to run only on the server. Client Components also run in the browser, so importing server-only code could expose server-side logic or sensitive information.
