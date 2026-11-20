@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MovieList } from "@/app/components/movie-list";
+import { MovieList } from "@/components/movie-list";
 import { getMovies } from "@/lib/movies";
 
 export const dynamic = "force-dynamic";

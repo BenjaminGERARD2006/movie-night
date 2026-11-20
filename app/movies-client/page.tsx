@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MovieList } from "@/app/components/movie-list";
+import { MovieList } from "@/components/movie-list";
 import type { Movie } from "@/lib/movies";
 
 export default function MoviesClientPage() {
