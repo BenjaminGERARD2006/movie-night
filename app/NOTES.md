@@ -87,9 +87,7 @@ The original error message is available in the server terminal logs. Next.js hid
 
 In development mode, Next.js renders pages on every request, so the loading component can appear while the movie data is being fetched. In production, the individual movie pages are already generated at build time using generateStaticParams, so they load immediately. The /movies page is still dynamic because it uses force-dynamic, so its loading component can appear while the data is being fetched.
 
-Lab-4
-
-part-1
+Lab-4  part-1
 1. After npm run build with the API running, the terminal of the API shows 7 calls. Which calls are they? Why does the API receive only one call for each movie even though generateMetadata and the movie page both call getMovie?
 
 The seven calls are:
@@ -106,3 +104,9 @@ The value of MOVIES_API_KEY ended up in the generated HTML of the movie pages in
 Next.js refuses a function as a prop because Server Components pass data to Client Components through the React Server Component payload. Functions cannot be serialized and transferred as ordinary data.
 
 Next.js refuses a server-only import in a Client Component because that module is designed to run only on the server. Client Components also run in the browser, so importing server-only code could expose server-side logic or sensitive information.
+
+Lab 4 part-2
+
+/movies -> ISR (Incremental Static Regeneration).
+
+/movies/[id] -> SSG (Static Site Generation).
