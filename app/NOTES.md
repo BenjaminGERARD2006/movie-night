@@ -107,6 +107,60 @@ Next.js refuses a server-only import in a Client Component because that module i
 
 Lab 4 part-2
 
+Part E
+
 /movies -> ISR (Incremental Static Regeneration).
 
 /movies/[id] -> SSG (Static Site Generation).
+
+Part H
+
+Page	   Expected result
+/movies	    Still works
+/movies/2	Still works
+/	       Heading and fallback appear, but the movie list fails
+/movies-client	Loading message followed by an error message
+
+1. Complete the table: rendering strategy and why it fits
+Page	Strategy	Build output	Why this strategy fits
+/	SSR with streaming	ƒ	The homepage displays live votes, so it needs fresh data on every request. Suspense allows the page heading to appear before the slow data arrives.
+/movies	ISR	○ with 10s	The movie list does not need to be updated on every request. It is regenerated in the background after the 10-second revalidation period.
+/movies/[id]	SSG	●	Movie details are generated at build time and served as static pages. The movie information does not change frequently.
+/movies-client	CSR	Usually ○	The page initially displays a loading message. The browser fetches the movie data after the page loads using useEffect.
+
+Note: The build symbols above are the expected output. Check your actual npm run build output and record it in your notes.
+2. After rm -rf .next/cache, the build makes 8 calls to the API. Which calls are they?
+The eight API calls are:
+1. One GET /api/movies request from generateStaticParams(), using cache: "force-cache".
+2. One GET /api/movies request from the /movies page, using next: { revalidate: 10 }.
+3. Six GET /api/movies/[id] requests, one for each individual movie.
+The six movie detail requests are shared between generateMetadata() and the movie page because Next.js deduplicates identical fetch requests with the same URL and options.
+
+Therefore, the total is:
+
+2 movie-list requests + 6 movie-detail requests = 8 API calls.
+3. What does each change improve: first byte, total time, or both?
+Initially, the homepage made two API requests sequentially. The movie request took approximately 1 second, and the votes request took approximately 1.5 seconds. This resulted in a total loading time of around 2.5 seconds.
+
+Without Suspense:
+
+The page waited for both API requests before sending its content. Both the first-byte time and total time were approximately 2.5 seconds.
+
+After adding Suspense:
+
+Suspense allowed Next.js to send the page heading and fallback message (Counting the votes...) immediately, while the movie data was still loading. This improved the first-byte time, but the total time remained approximately 2.5 seconds.
+
+After adding Promise.all:
+
+Promise.all allowed both independent API requests to run simultaneously instead of sequentially. This reduced the total loading time from approximately 2.5 seconds to approximately 1.5 seconds.
+
+In summary:
+- Suspense improves the first-byte time.
+- Promise.all improves the total loading time.
+- Using both improves the overall user experience.
+4. Complete the table: What happens when the API is down?
+Page	What you see	Why, with the strategy of the page
+/movies	The movie list still works.	It was generated during the build and the last good version is served from the cache.
+/movies/2	The movie details still work.	It is a statically generated page, so it does not need to contact the API for each request.
+/	The homepage heading and Counting the votes... appear, but the movie list fails.	The homepage uses SSR and fetches live data with no-store. The API is unavailable, so the request fails.
+/movies-client	Loading movies... appears briefly, followed by an error message.	The browser fetches the movies directly from the API. Since the API is unavailable, the request fails and the error state is displayed.
