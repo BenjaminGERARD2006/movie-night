@@ -1,38 +1,44 @@
-import Link from "next/link";
+
 import { getMovies, getVotes } from "@/lib/movies";
 
-// Fixed locale and time zone: the output does not depend on the machine
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  timeStyle: "medium",
-  timeZone: "Europe/Paris",
-});
-
-// Async Server Component: it fetches its own data on the server, without
-// useEffect. No cache: the votes change all the time.
+// Async Server Component: it calls the data layer directly, not /api/votes.
+// The two reads do not depend on each other: start them together.
 export async function TopMovies() {
-  // One request after the other: 1 s + 1.5 s = 2.5 s
- const [movies, { votes, countedAt }] = await Promise.all([
-  getMovies({ cache: "no-store" }),
-  getVotes({ cache: "no-store" }),
-]);
+  const [movies, { votes, countedAt }] = await Promise.all([getMovies(), getVotes()]);
 
-  const top = [...votes].sort((a, b) => b.count - a.count).slice(0, 3);
+  const topMovies = [...movies]
+    .map((movie) => ({
+      ...movie,
+      votes: votes.find((vote) => vote.movieId === movie.id)?.count ?? 0,
+    }))
+    .sort((a, b) => b.votes - a.votes)
+    .slice(0, 3);
 
   return (
-    <>
-      <ol className="mt-3 list-decimal space-y-1 pl-6">
-        {top.map((vote) => (
-          <li key={vote.movieId}>
-            <Link href={`/movies/${vote.movieId}`} className="underline underline-offset-4">
-              {movies.find((movie) => movie.id === vote.movieId)?.title}
-            </Link>
-            : {vote.count} votes
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-        Votes counted at {timeFormat.format(new Date(countedAt))}
+    <section>
+      <h2 className="text-2xl font-bold">Top Movies</h2>
+      <p className="mt-1 text-sm text-gray-500">
+        Vote count updated at {new Date(countedAt).toLocaleTimeString()}
       </p>
-    </>
+
+      <div className="mt-4 space-y-3">
+        {topMovies.map((movie) => (
+          <div
+            key={movie.id}
+            className="flex items-center justify-between rounded-lg border p-4"
+          >
+            <div>
+              <h3 className="font-semibold">{movie.title}</h3>
+              <p className="text-sm text-gray-500">
+                {movie.year} · {movie.genre}
+              </p>
+            </div>
+            <span className="font-semibold">
+              {movie.votes} votes
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -164,3 +164,22 @@ Page	What you see	Why, with the strategy of the page
 /movies/2	The movie details still work.	It is a statically generated page, so it does not need to contact the API for each request.
 /	The homepage heading and Counting the votes... appear, but the movie list fails.	The homepage uses SSR and fetches live data with no-store. The API is unavailable, so the request fails.
 /movies-client	Loading movies... appears briefly, followed by an error message.	The browser fetches the movies directly from the API. Since the API is unavailable, the request fails and the error state is displayed.
+
+Lab 5 – Part 1:
+
+1.
+- 400 Bad Request: The ID abc is invalid because a movie ID must be a positive whole number.
+- 404 Not Found: The ID 99 is a valid number, but no movie with that ID exists.
+The difference tells the client whether the request itself is incorrect (400) or whether the requested movie cannot be found (404). This helps the client decide whether to correct the ID or display a message that the movie does not exist.
+
+2.
+TopMovies is an Async Server Component, so it can directly call getVotes() from the data layer.
+
+This is more efficient because the function reads the JSON file directly without making an unnecessary HTTP request to the application's own API.
+
+The API endpoint is useful when the browser or an external application needs to access the votes. Since TopMovies already runs on the server, calling the function directly is simpler and avoids an extra network request.
+
+3.
+In Lab 4, the frontend and API were running on separate servers. Therefore, we needed NEXT_PUBLIC_MOVIES_API_URL to tell the browser where the API was located. We also needed CORS because the browser was making a request to a different origin.
+
+In Lab 5, the frontend and API are part of the same Next.js application. The client page uses a relative URL:
