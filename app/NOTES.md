@@ -183,3 +183,15 @@ The API endpoint is useful when the browser or an external application needs to 
 In Lab 4, the frontend and API were running on separate servers. Therefore, we needed NEXT_PUBLIC_MOVIES_API_URL to tell the browser where the API was located. We also needed CORS because the browser was making a request to a different origin.
 
 In Lab 5, the frontend and API are part of the same Next.js application. The client page uses a relative URL:
+
+Lab 5, part 2
+
+1. The form only guides a normal visitor. Anyone can send an HTTP request directly to the API, so the API must validate the rating before saving it. For example, from a terminal:
+
+```sh
+curl -i -X POST -H "Content-Type: application/json" -d '{"author":"Sam","rating":7,"text":"This is a test review."}' http://localhost:3000/api/movies/2/reviews
+```
+
+2. Without `revalidatePath`, the review is saved in `data/reviews.json`, but the statically generated `/movies/2` keeps showing the page from its last build. `router.refresh()` asks Next.js for the current route again and updates the client page without a full reload; it does not clear or rebuild the server cache by itself. The API's `revalidatePath` marks that static page for regeneration, so the refreshed page can include the review.
+
+3. In session 9, the data access and persistence layer changes: `lib/movies.ts` switches from reading and writing JSON files to Prisma. The UI, page routes, API route handlers, validation, and form/button components keep their responsibilities and should not need to change just because the storage implementation changes.

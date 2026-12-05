@@ -2,8 +2,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMovie, getMovies, parseId } from "@/lib/movies";
+import { getMovie, getMovies, getReviews, parseId } from "@/lib/movies";
 import { ShortlistButton } from "@/components/shortlist-button";
+import { VoteButton } from "@/components/vote-button";
+import { ReviewForm } from "@/components/review-form";
+import { DeleteReviewButton } from "@/components/delete-review-button";
 
 // Only the ids returned by generateStaticParams exist: any other id is a 404
 export const dynamicParams = false;
@@ -33,6 +36,8 @@ export default async function MoviePage({
 
   if (!movie) notFound();
 
+  const reviews = await getReviews(movie.id);
+
   return (
     <main className="mx-auto w-full max-w-2xl p-8">
       <h1 className="text-3xl font-bold">{movie.title}</h1>
@@ -46,6 +51,25 @@ export default async function MoviePage({
       </p>
 
       <ShortlistButton movieTitle={movie.title} />
+      <VoteButton movieId={movie.id} />
+
+      <section aria-labelledby="reviews" className="mt-8">
+        <h2 id="reviews" className="text-xl font-semibold">Reviews ({reviews.length})</h2>
+        {reviews.length === 0 ? (
+          <p className="mt-2">No review yet. Be the first.</p>
+        ) : (
+          <ul className="mt-2 space-y-3">
+            {reviews.map((review) => (
+              <li key={review.id} className="rounded border p-3">
+                <p className="font-semibold">{review.author}, {review.rating} / 5</p>
+                <p className="mt-1">{review.text}</p>
+                <DeleteReviewButton movieId={movie.id} reviewId={review.id} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <ReviewForm movieId={movie.id} />
+      </section>
 
       <Link href="/movies" className="mt-6 inline-block underline">
         Back to all movies
