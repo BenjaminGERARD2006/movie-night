@@ -184,11 +184,6 @@ In Lab 4, the frontend and API were running on separate servers. Therefore, we n
 
 In Lab 5, the frontend and API are part of the same Next.js application. The client page uses a relative URL:
 
-## Lab 6
-
-1. `addVote` uses a database upsert that increments the count in one statement. Reading and writing separately could let simultaneous requests read the same old count and overwrite one another, losing votes.
-
-2. After cloning, copy `.env.example` to `.env`, then run `docker compose up -d` to create and start PostgreSQL. Run `npm install` to install dependencies and generate Prisma Client, then `npm run db:migrate` to create the tables and `npm run reset-data` to seed them.
 
 Lab 5, part 2
 
@@ -201,3 +196,9 @@ curl -i -X POST -H "Content-Type: application/json" -d '{"author":"Sam","rating"
 2. Without `revalidatePath`, the review is saved in `data/reviews.json`, but the statically generated `/movies/2` keeps showing the page from its last build. `router.refresh()` asks Next.js for the current route again and updates the client page without a full reload; it does not clear or rebuild the server cache by itself. The API's `revalidatePath` marks that static page for regeneration, so the refreshed page can include the review.
 
 3. In session 9, the data access and persistence layer changes: `lib/movies.ts` switches from reading and writing JSON files to Prisma. The UI, page routes, API route handlers, validation, and form/button components keep their responsibilities and should not need to change just because the storage implementation changes.
+
+Lab 6
+
+1. addVote uses a database upsert that increments the count in one statement. Reading and writing separately could let simultaneous requests read the same old count and overwrite one another, losing votes.
+
+2. After cloning, copy .env.example to .env, then run docker compose up -d to create and start PostgreSQL. Run npm install to install dependencies and generate Prisma Client, then npm run db:migrate to create the tables and npm run reset-data to seed them.
