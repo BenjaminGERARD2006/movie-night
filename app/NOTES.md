@@ -184,6 +184,12 @@ In Lab 4, the frontend and API were running on separate servers. Therefore, we n
 
 In Lab 5, the frontend and API are part of the same Next.js application. The client page uses a relative URL:
 
+## Lab 6
+
+1. `addVote` uses a database upsert that increments the count in one statement. Reading and writing separately could let simultaneous requests read the same old count and overwrite one another, losing votes.
+
+2. After cloning, copy `.env.example` to `.env`, then run `docker compose up -d` to create and start PostgreSQL. Run `npm install` to install dependencies and generate Prisma Client, then `npm run db:migrate` to create the tables and `npm run reset-data` to seed them.
+
 Lab 5, part 2
 
 1. The form only guides a normal visitor. Anyone can send an HTTP request directly to the API, so the API must validate the rating before saving it. For example, from a terminal:
